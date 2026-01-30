@@ -1,0 +1,37 @@
+services:
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Paris
+    volumes:
+      - ./jellyfin/config:/config
+      - type: volume
+        source: nas_films
+        target: /media/films
+      - type: volume
+        source: nas_series
+        target: /media/series
+    ports:
+      - 8096:8096
+      - 8920:8920
+      - 7359:7359/udp
+      - 1900:1900/udp
+    restart: unless-stopped
+
+volumes:
+  nas_films:
+    driver: local
+    driver_opts:
+      type: cifs
+      o: "guest,uid=1000,gid=1000,file_mode=0777,dir_mode=0777"
+      device: "//${NAS_IP}/Films"
+  
+  nas_series:
+    driver: local
+    driver_opts:
+      type: cifs
+      o: "guest,uid=1000,gid=1000,file_mode=0777,dir_mode=0777"
+      device: "//${NAS_IP}/Series"
